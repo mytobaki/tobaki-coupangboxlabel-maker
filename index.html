@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>토박이마을 · 쿠팡 프레시 입고 라벨 생성기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#161a17;
+  --ink-2:#4c554e;
+  --ink-3:#7c857e;
+  --paper:#f4f5f2;
+  --surface:#ffffff;
+  --line:#d9ddd6;
+  --line-2:#c2c8bd;
+  --green:#1f4d3a;
+  --green-soft:#e6efe9;
+  --amber:#f2c94c;
+  --amber-soft:#fdf6dd;
+  --danger:#a02c2c;
+  --on-green:#ffffff;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#e9ece8; --ink-2:#adb5ad; --ink-3:#848d85;
+    --paper:#151815; --surface:#1e221e; --line:#333833; --line-2:#454b45;
+    --green:#7fc4a0; --green-soft:#22302a;
+    --amber:#e0b63f; --amber-soft:#2e2812;
+    --danger:#e08b8b;
+    --on-green:#0f1a14;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e9ece8; --ink-2:#adb5ad; --ink-3:#848d85;
+  --paper:#151815; --surface:#1e221e; --line:#333833; --line-2:#454b45;
+  --green:#7fc4a0; --green-soft:#22302a;
+  --amber:#e0b63f; --amber-soft:#2e2812;
+  --danger:#e08b8b;
+  --on-green:#0f1a14;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  font-size:15px; line-height:1.6; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 80px}
+
+header.top{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;
+  padding-bottom:16px;margin-bottom:22px;border-bottom:2px solid var(--ink);
+}
+header.top h1{font-size:21px;font-weight:900;margin:0;letter-spacing:-.02em}
+header.top .sub{font-size:13px;color:var(--ink-3)}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:26px;align-items:start}
+@media(max-width:940px){.cols{grid-template-columns:1fr}}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px}
+.panel h2{font-size:14px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.panel .hint{font-size:12.5px;color:var(--ink-3);margin:0 0 14px}
+
+.step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+  background:var(--green);color:var(--on-green);font-size:12px;font-weight:700;margin-right:8px;flex:none}
+.panel h2{display:flex;align-items:center}
+
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.grid3{grid-template-columns:1fr}}
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
+input[type=text],input[type=date],select{
+  width:100%;padding:10px 11px;font:inherit;font-size:15px;color:var(--ink);
+  background:var(--amber-soft);border:1px solid var(--amber);border-radius:7px;
+}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--green);outline-offset:1px}
+select{background:var(--surface);border-color:var(--line-2)}
+
+.toolrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+.toolrow .grow{flex:1 1 180px;min-width:150px}
+
+.btn{
+  font:inherit;font-weight:700;font-size:14px;cursor:pointer;border-radius:8px;
+  padding:10px 16px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);
+}
+.btn:hover{background:var(--green-soft)}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.btn.primary:hover{background:var(--green);filter:brightness(1.08)}
+.btn.sm{padding:6px 11px;font-size:13px;font-weight:500}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+table.items{width:100%;border-collapse:collapse;font-size:14px}
+table.items th{
+  text-align:left;font-size:11.5px;font-weight:700;color:var(--ink-3);
+  padding:0 8px 7px;border-bottom:1px solid var(--line-2);white-space:nowrap
+}
+table.items td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.items tr.on td{background:var(--green-soft)}
+table.items td.nm{font-weight:500;line-height:1.35}
+table.items td.nm small{display:block;color:var(--ink-3);font-weight:400;font-size:11.5px}
+table.items input[type=date]{padding:6px 8px;font-size:13.5px}
+table.items input[type=checkbox]{width:19px;height:19px;accent-color:var(--green);cursor:pointer}
+.scroller{max-height:430px;overflow:auto;overflow-x:auto;margin:0 -4px}
+td.act{white-space:nowrap;text-align:right}
+
+.previewBox{position:sticky;top:18px}
+.canvasFrame{
+  background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:10px;
+  display:flex;align-items:center;justify-content:center;
+}
+#preview{width:100%;height:auto;display:block;image-rendering:auto}
+.pvMeta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--ink-3);margin:10px 0 0}
+.stack{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+
+.chk{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink-2);cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--green)}
+
+.note{font-size:12.5px;color:var(--ink-3);border-left:3px solid var(--line-2);padding:2px 0 2px 11px;margin-top:14px}
+.warn{color:var(--danger);font-size:12.5px;margin-top:8px;font-weight:500}
+.empty{padding:26px 10px;text-align:center;color:var(--ink-3);font-size:13.5px}
+
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);
+  background:var(--ink);color:var(--paper);padding:11px 20px;border-radius:999px;
+  font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:99
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+
+details.mng{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+details.mng summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2)}
+details.mng .grid3{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>쿠팡 프레시 입고 라벨 생성기</h1>
+  <span class="sub">주식회사 토박이마을 · 10cm × 10cm 박스 라벨 · JPG 다운로드</span>
+</header>
+
+<div class="cols">
+  <div>
+
+    <section class="panel">
+      <h2><span class="step">1</span>이번 발주 공통 정보</h2>
+      <p class="hint">발주서를 받으면 여기 세 칸만 먼저 채우세요. 선택한 모든 상품 라벨에 똑같이 들어갑니다.</p>
+      <div class="grid3">
+        <div>
+          <label class="f" for="po">발주번호</label>
+          <input type="text" id="po" placeholder="141498783" inputmode="numeric" autocomplete="off">
+        </div>
+        <div>
+          <label class="f" for="center">입고처명</label>
+          <input type="text" id="center" placeholder="인천39" autocomplete="off" list="centers">
+          <datalist id="centers"></datalist>
+        </div>
+        <div>
+          <label class="f" for="inbound">입고일</label>
+          <input type="date" id="inbound">
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="step">2</span>상품 선택 · 소비기한 입력</h2>
+      <p class="hint">이번에 보낼 상품만 체크하고, 상품별 소비기한을 넣으세요. 수량·바코드·보관방법은 자동으로 채워집니다.</p>
+
+      <div class="toolrow">
+        <div class="grow">
+          <label class="f" for="bulkExp">체크한 상품에 소비기한 일괄 적용</label>
+          <input type="date" id="bulkExp">
+        </div>
+        <button class="btn sm" id="bulkApply">일괄 적용</button>
+        <button class="btn sm" id="selNone">전체 해제</button>
+      </div>
+
+      <div class="scroller">
+        <table class="items">
+          <thead>
+            <tr>
+              <th style="width:34px"></th>
+              <th>상품명</th>
+              <th style="width:62px">수량</th>
+              <th style="width:158px">소비기한</th>
+              <th style="width:96px"></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <details class="mng">
+        <summary>상품 추가 · 수정 (신상품이 생겼을 때)</summary>
+        <div class="grid3">
+          <div>
+            <label class="f" for="nName">상품명 (라벨에 찍히는 그대로)</label>
+            <input type="text" id="nName" placeholder="[로켓프레시] 토박이마을 ○○○ 1.2kg" autocomplete="off">
+          </div>
+          <div>
+            <label class="f" for="nBar">박스 바코드 13자리</label>
+            <input type="text" id="nBar" placeholder="8809512561xxx" inputmode="numeric" autocomplete="off">
+          </div>
+          <div>
+            <label class="f" for="nQty">박스내 입수량</label>
+            <input type="text" id="nQty" placeholder="6" inputmode="numeric" autocomplete="off">
+          </div>
+        </div>
+        <div class="stack" style="flex-direction:row;gap:9px;margin-top:12px">
+          <button class="btn sm" id="addProd">상품 추가</button>
+          <button class="btn sm" id="resetProd">기본 목록으로 되돌리기</button>
+        </div>
+        <p class="note">추가한 상품은 이 브라우저에만 저장됩니다. 다른 직원 PC에도 필요하면 각자 한 번씩 추가해 주세요.</p>
+      </details>
+    </section>
+
+  </div>
+
+  <div class="previewBox">
+    <section class="panel">
+      <h2><span class="step">3</span>미리보기 · 다운로드</h2>
+      <p class="hint" id="pvName">상품을 체크하면 여기에 라벨이 보입니다.</p>
+
+      <div class="canvasFrame"><canvas id="preview" width="1181" height="1181"></canvas></div>
+      <div class="pvMeta">
+        <span id="pvIdx">—</span>
+        <span>
+          <button class="btn sm" id="prevBtn">◀</button>
+          <button class="btn sm" id="nextBtn">▶</button>
+        </span>
+      </div>
+
+      <div class="stack">
+        <div>
+          <label class="f" for="res">이미지 크기</label>
+          <select id="res">
+            <option value="1181" selected>1181 × 1181 px — 300dpi (우리 프린터 기준)</option>
+            <option value="2362">2362 × 2362 px — 600dpi</option>
+            <option value="1000">1000 × 1000 px — 254dpi</option>
+            <option value="812">812 × 812 px — 203dpi</option>
+          </select>
+        </div>
+        <label class="chk"><input type="checkbox" id="showBar"> 바코드 막대도 함께 인쇄</label>
+        <button class="btn primary" id="dlOne">이 라벨 1장 받기</button>
+        <button class="btn" id="dlAll">체크한 라벨 전부 받기</button>
+      </div>
+
+      <p class="warn" id="warn" hidden></p>
+      <p class="note">우리 라벨 프린터는 300dpi라 <b>1181 × 1181 px</b>이 1:1로 딱 맞습니다. 그대로 두세요. 프린터 설정은 용지 100 × 100 mm, 배율 “실제 크기(100%)”, 흑백, 이미지 보정·맞춤 인쇄는 끄기.</p>
+    </section>
+  </div>
+</div>
+
+</div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ─────────── 기본 상품 데이터 (엑셀 '상품목록' 시트 기준) ─────────── */
+var DEFAULT_PRODUCTS = [
+  ["[로켓프레시] 토박이마을 고기감자만두 1.5kg","8809512561137",6],
+  ["[로켓프레시] 토박이마을 김치감자만두 1.5kg","8809512561144",6],
+  ["[로켓프레시] 토박이마을 두부김치만두 1.2kg","8809512561151",6],
+  ["[로켓프레시] 토박이마을 옹심이 수제비 500g 1팩","8809512561168",20],
+  ["[로켓프레시] 토박이마을 감자수제비만두1.2kg","8809512561175",6],
+  ["[로켓프레시] 토박이마을 고기왕만두1.26kg","8809512561182",6],
+  ["[로켓프레시] 토박이마을 부추감자전 800g","8809512561199",12],
+  ["[로켓프레시] 토박이마을 메밀고기손만두1.4kg","8809512561205",6],
+  ["[로켓프레시] 토박이마을 산나물만두 1.2kg","8809512561212",6],
+  ["[로켓프레시] 토박이마을 강된장 곤드레주먹밥500g","8809512561229",10],
+  ["[로켓프레시] 토박이마을 전통감자전 800g","8809512561236",12],
+  ["[로켓프레시] 토박이마을 김치쪼랭이만두1.2kg","8809512561243",8],
+  ["[로켓프레시] 토박이마을 감자옹심이1kg","8809512561250",10],
+  ["[로켓프레시] 토박이마을 메밀왕만두1.26kg","8809512561267",6],
+  ["[로켓프레시] 토박이마을 김치메밀전병1.2kg","8809512561274",8],
+  ["[로켓프레시] 토박이마을 김치왕만두1.26kg","8809512561281",6]
+].map(function(r){ return {name:r[0], barcode:r[1], qty:r[2]}; });
+
+var VENDOR = "주식회사 토박이마을";
+var STORAGE = "-18℃이하 냉동보관";
+var FONT = '"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+var LS = { prod:"tbk_label_products", form:"tbk_label_form_v2" };
+
+/* ─────────── 저장소 ─────────── */
+function lsGet(k, fb){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+var products = lsGet(LS.prod, null) || DEFAULT_PRODUCTS.slice();
+var state = {};          // name -> {checked:bool, exp:"YYYY-MM-DD"}
+var cursor = 0;          // 미리보기 인덱스 (체크된 목록 기준)
+var fontsReady = false;
+
+/* ─────────── 유틸 ─────────── */
+var $ = function(id){ return document.getElementById(id); };
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+function fmtDot(iso){
+  if(!iso) return "";
+  var p = String(iso).split("-");
+  if(p.length !== 3) return String(iso);
+  return p[0] + "." + p[1] + "." + p[2];
+}
+function shortName(n){
+  return n.replace("[로켓프레시]","").replace("토박이마을","").replace(/\s+/g," ").trim();
+}
+function safeFile(s){ return s.replace(/[\\/:*?"<>|]/g,"_").replace(/\s+/g," ").trim(); }
+
+/* ─────────── EAN-13 ─────────── */
+var L = ["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
+var G = ["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"];
+var R = ["1110010","1100110","1101100","1000010","1011100","1001110","1010000","1000100","1001000","1110100"];
+var PAR = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+
+function ean13Bits(code){
+  if(!/^\d{13}$/.test(code)) return null;
+  var d = code.split("").map(Number), sum = 0;
+  for(var i=0;i<12;i++) sum += d[i] * (i % 2 === 0 ? 1 : 3);
+  if(((10 - (sum % 10)) % 10) !== d[12]) return null;   // 체크디지트 불일치
+  var par = PAR[d[0]], bits = "101";
+  for(var j=1;j<=6;j++) bits += (par[j-1] === "L" ? L : G)[d[j]];
+  bits += "01010";
+  for(var k=7;k<13;k++) bits += R[d[k]];
+  return bits + "101";
+}
+function drawBarcode(ctx, code, x, y, w, h){
+  var bits = ean13Bits(code);
+  if(!bits) return false;
+  var mod = w / 95, bx = x;
+  ctx.fillStyle = "#000";
+  for(var i=0;i<95;i++){
+    if(bits[i] === "1") ctx.fillRect(Math.round(bx), y, Math.ceil(mod)+0.4, h);
+    bx += mod;
+  }
+  return true;
+}
+
+/* ─────────── 텍스트 맞춤 ─────────── */
+function wrapText(ctx, text, maxW, maxLines){
+  var tokens = String(text).split(/(\s+)/).filter(function(s){ return s.length; });
+  var lines = [], cur = "";
+  function push(s){ if(s.trim()) lines.push(s.trim()); }
+  for(var i=0;i<tokens.length;i++){
+    var tk = tokens[i], test = cur + tk;
+    if(ctx.measureText(test.trim()).width <= maxW){ cur = test; continue; }
+    if(cur.trim()){ push(cur); cur = tk.replace(/^\s+/,""); if(ctx.measureText(cur).width <= maxW) continue; }
+    var buf = "";                                   // 한 덩어리가 너무 길면 글자 단위로 자름
+    for(var c=0;c<cur.length;c++){
+      var ch = cur[c];
+      if(ctx.measureText(buf + ch).width > maxW && buf){ push(buf); buf = ch; }
+      else buf += ch;
+    }
+    cur = buf;
+    if(lines.length > maxLines) return null;
+  }
+  push(cur);
+  return lines.length && lines.length <= maxLines ? lines : null;
+}
+function fitText(ctx, text, maxW, maxH, startPx, weight, maxLines){
+  for(var px = startPx; px >= 9; px -= 1){
+    ctx.font = weight + " " + px + "px " + FONT;
+    var lines = wrapText(ctx, text, maxW, maxLines);
+    if(lines && lines.length * px * 1.24 <= maxH) return { px: px, lines: lines };
+  }
+  ctx.font = weight + " 9px " + FONT;
+  return { px: 9, lines: [String(text)] };
+}
+function drawCentered(ctx, lines, px, cx, cy){
+  var lh = px * 1.24, total = lines.length * lh, top = cy - total/2 + lh/2;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for(var i=0;i<lines.length;i++) ctx.fillText(lines[i], cx, top + i*lh);
+}
+
+/* ─────────── 라벨 그리기 ─────────── */
+function buildData(p){
+  var st = state[p.name] || {};
+  return {
+    po:      $("po").value.trim(),
+    center:  $("center").value.trim(),
+    name:    p.name,
+    qty:     p.qty ? p.qty + "팩" : "",
+    exp:     st.exp ? "소비기한 : " + fmtDot(st.exp) + "일 까지" : "",
+    inbound: fmtDot($("inbound").value),
+    vendor:  VENDOR,
+    storage: STORAGE,
+    barcode: p.barcode
+  };
+}
+
+function renderLabel(canvas, p, size, withBar){
+  var S = size;
+  canvas.width = S; canvas.height = S;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,S,S);
+  ctx.fillStyle = "#000"; ctx.strokeStyle = "#000";
+
+  var d = buildData(p);
+  var rows = [
+    { label:["발주번호"],            v:d.po,      u:1   },
+    { label:["입고처명"],            v:d.center,  u:1   },
+    { label:["상품명"],              v:d.name,    u:1.7, lines:2 },
+    { label:["수량"],                v:d.qty,     u:1   },
+    { label:["제조일/포장일/","소비기한"], v:d.exp, u:1.3 },
+    { label:["입고일"],              v:d.inbound, u:1   },
+    { label:["협력사"],              v:d.vendor,  u:1   },
+    { label:["보관방법"],            v:d.storage, u:1   },
+    { label:["바코드번호"],          v:d.barcode, u:1   }
+  ];
+  if(withBar && ean13Bits(p.barcode)) rows.push({ label:null, bar:p.barcode, u:2.2 });
+
+  var m  = Math.round(S * 0.032);
+  var TW = S - m*2, TH = S - m*2;
+  var units = rows.reduce(function(a,r){ return a + r.u; }, 0);
+  var unitH = TH / units;
+  var labelW = Math.round(TW * 0.30);
+  var lw = Math.max(2, Math.round(S * 0.0032));
+  ctx.lineWidth = lw;
+
+  var y = m;
+  for(var i=0;i<rows.length;i++){
+    var r = rows[i], h = (i === rows.length-1) ? (m + TH - y) : Math.round(unitH * r.u);
+
+    if(r.bar){
+      ctx.strokeRect(m + lw/2, y + lw/2, TW - lw, h - lw);
+      var pad = Math.round(h * 0.14);
+      var bw = Math.round(TW * 0.72), bh = h - pad*2 - Math.round(S*0.028);
+      drawBarcode(ctx, r.bar, m + (TW - bw)/2, y + pad, bw, bh);
+      ctx.fillStyle = "#000";
+      ctx.font = "700 " + Math.round(S*0.026) + "px " + FONT;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(r.bar.replace(/(\d)(\d{6})(\d{6})/, "$1  $2  $3"), m + TW/2, y + pad + bh + Math.round(S*0.004));
+      y += h; continue;
+    }
+
+    ctx.strokeRect(m + lw/2, y + lw/2, TW - lw, h - lw);           // 행 테두리
+    ctx.beginPath();                                                // 항목/값 구분선
+    ctx.moveTo(m + labelW, y); ctx.lineTo(m + labelW, y + h); ctx.stroke();
+
+    // 항목명
+    ctx.fillStyle = "#000";
+    var lPx = Math.min(Math.round(S*0.040), Math.round(h*0.42));
+    var lLines = r.label;
+    while(lPx > 10){
+      ctx.font = "700 " + lPx + "px " + FONT;
+      var widest = 0;
+      for(var q=0;q<lLines.length;q++) widest = Math.max(widest, ctx.measureText(lLines[q]).width);
+      if(widest <= labelW - S*0.04) break;
+      lPx -= 1;
+    }
+    ctx.font = "700 " + lPx + "px " + FONT;
+    drawCentered(ctx, lLines, lPx, m + labelW/2, y + h/2);
+
+    // 값
+    var vW = TW - labelW - S*0.05, vH = h - S*0.018;
+    if(String(r.v).length){
+      var base = Math.round(S * (r.lines ? 0.050 : 0.056));
+      var fit = fitText(ctx, r.v, vW, vH, base, "400", r.lines || 2);
+      ctx.font = "400 " + fit.px + "px " + FONT;
+      ctx.fillStyle = "#000";
+      drawCentered(ctx, fit.lines, fit.px, m + labelW + (TW - labelW)/2, y + h/2);
+    }
+    y += h;
+  }
+
+  ctx.lineWidth = Math.max(3, Math.round(S*0.0045));               // 바깥 굵은 테두리
+  ctx.strokeRect(m + lw/2, m + lw/2, TW - lw, TH - lw);
+  return canvas;
+}
+
+/* ─────────── 목록 UI ─────────── */
+function checkedList(){
+  return products.filter(function(p){ return state[p.name] && state[p.name].checked; });
+}
+function renderRows(){
+  var tb = $("rows");
+  tb.innerHTML = "";
+  if(!products.length){
+    tb.innerHTML = '<tr><td colspan="5" class="empty">상품이 없습니다. 아래에서 추가하세요.</td></tr>';
+    return;
+  }
+  products.forEach(function(p){
+    if(!state[p.name]) state[p.name] = { checked:false, exp:"" };
+    var st = state[p.name];
+    var tr = document.createElement("tr");
+    if(st.checked) tr.className = "on";
+
+    var td1 = document.createElement("td");
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = st.checked;
+    cb.setAttribute("aria-label", p.name + " 선택");
+    cb.onchange = function(){ st.checked = cb.checked; cursor = 0; renderRows(); paint(); };
+    td1.appendChild(cb);
+
+    var td2 = document.createElement("td");
+    td2.className = "nm";
+    td2.innerHTML = '<span></span><small></small>';
+    td2.firstChild.textContent = shortName(p.name);
+    td2.lastChild.textContent = p.barcode;
+
+    var td3 = document.createElement("td");
+    td3.textContent = p.qty + "팩";
+
+    var td4 = document.createElement("td");
+    var dt = document.createElement("input");
+    dt.type = "date"; dt.value = st.exp || "";
+    dt.setAttribute("aria-label", p.name + " 소비기한");
+    dt.onchange = function(){ st.exp = dt.value; paint(); };
+    td4.appendChild(dt);
+
+    var td5 = document.createElement("td");
+    td5.className = "act";
+    var b = document.createElement("button");
+    b.className = "btn sm"; b.textContent = "미리보기";
+    b.onclick = function(){
+      if(!st.checked){ st.checked = true; renderRows(); }
+      var list = checkedList();
+      for(var i=0;i<list.length;i++) if(list[i].name === p.name) cursor = i;
+      paint();
+      $("preview").scrollIntoView({ behavior:"smooth", block:"center" });
+    };
+    td5.appendChild(b);
+
+    tr.append(td1, td2, td3, td4, td5);
+    tb.appendChild(tr);
+  });
+  var dl = $("centers"); dl.innerHTML = "";
+  ["인천39","인천4","고양3","동탄3","이천4","대구5","부산4"].forEach(function(c){
+    var o = document.createElement("option"); o.value = c; dl.appendChild(o);
+  });
+}
+
+/* ─────────── 미리보기 ─────────── */
+function validate(p){
+  var miss = [];
+  if(!$("po").value.trim())     miss.push("발주번호");
+  if(!$("center").value.trim()) miss.push("입고처명");
+  if(!$("inbound").value)       miss.push("입고일");
+  if(p && !(state[p.name] && state[p.name].exp)) miss.push("소비기한");
+  return miss;
+}
+function paint(){
+  var list = checkedList();
+  var w = $("warn");
+  if(!list.length){
+    cursor = 0;
+    $("pvName").textContent = "상품을 체크하면 여기에 라벨이 보입니다.";
+    $("pvIdx").textContent = "—";
+    var c = $("preview"), x = c.getContext("2d");
+    c.width = 1181; c.height = 1181;
+    x.fillStyle = "#fff"; x.fillRect(0,0,1181,1181);
+    x.fillStyle = "#b9bfb9"; x.font = "400 52px " + FONT; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("선택된 상품 없음", 590, 590);
+    w.hidden = true;
+    $("dlOne").disabled = true; $("dlAll").disabled = true;
+    return;
+  }
+  if(cursor >= list.length) cursor = list.length - 1;
+  if(cursor < 0) cursor = 0;
+  var p = list[cursor];
+  $("pvName").textContent = shortName(p.name);
+  $("pvIdx").textContent = (cursor+1) + " / " + list.length + " 장";
+  renderLabel($("preview"), p, parseInt($("res").value,10), $("showBar").checked);
+
+  var miss = validate(p);
+  if(miss.length){ w.hidden = false; w.textContent = "빈 칸: " + miss.join(", ") + " — 채우지 않으면 라벨에도 비어서 인쇄됩니다."; }
+  else w.hidden = true;
+  $("dlOne").disabled = false; $("dlAll").disabled = false;
+  saveForm();
+}
+
+/* ─────────── 다운로드 ─────────── */
+function toBlob(canvas){
+  return new Promise(function(res){
+    if(canvas.toBlob) canvas.toBlob(function(b){ res(b); }, "image/jpeg", 0.95);
+    else{
+      var s = canvas.toDataURL("image/jpeg", 0.95).split(",")[1];
+      var bin = atob(s), arr = new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+      res(new Blob([arr], { type:"image/jpeg" }));
+    }
+  });
+}
+function saveBlob(blob, filename){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function fileNameFor(p){
+  var po = $("po").value.trim() || "발주번호미입력";
+  return safeFile("쿠팡라벨_" + po + "_" + shortName(p.name)) + ".jpg";
+}
+function makeCanvas(p){
+  var c = document.createElement("canvas");
+  return renderLabel(c, p, parseInt($("res").value,10), $("showBar").checked);
+}
+
+async function downloadOne(){
+  var list = checkedList(); if(!list.length) return;
+  var p = list[cursor];
+  var blob = await toBlob(makeCanvas(p));
+  saveBlob(blob, fileNameFor(p));
+  toast("1장 저장했습니다");
+}
+async function downloadAll(){
+  var list = checkedList(); if(!list.length) return;
+  if(list.length === 1) return downloadOne();
+  var btn = $("dlAll"), old = btn.textContent;
+  btn.disabled = true; btn.textContent = "만드는 중…";
+  try{
+    if(window.JSZip){
+      var zip = new JSZip();
+      for(var i=0;i<list.length;i++){
+        var blob = await toBlob(makeCanvas(list[i]));
+        zip.file(fileNameFor(list[i]), blob);
+      }
+      var out = await zip.generateAsync({ type:"blob" });
+      var po = $("po").value.trim() || "발주번호미입력";
+      saveBlob(out, safeFile("쿠팡라벨_" + po) + ".zip");
+      toast(list.length + "장을 압축파일로 저장했습니다");
+    }else{
+      for(var j=0;j<list.length;j++){
+        var b2 = await toBlob(makeCanvas(list[j]));
+        saveBlob(b2, fileNameFor(list[j]));
+        await new Promise(function(r){ setTimeout(r, 450); });
+      }
+      toast(list.length + "장을 하나씩 저장했습니다");
+    }
+  }catch(e){
+    toast("저장에 실패했습니다. 한 장씩 받아보세요.");
+  }finally{
+    btn.disabled = false; btn.textContent = old;
+  }
+}
+
+/* ─────────── 폼 저장 ─────────── */
+function saveForm(){
+  lsSet(LS.form, {
+    po: $("po").value, center: $("center").value, inbound: $("inbound").value,
+    res: $("res").value, bar: $("showBar").checked,
+    exp: Object.keys(state).reduce(function(o,k){ if(state[k].exp) o[k] = state[k].exp; return o; }, {})
+  });
+}
+function loadForm(){
+  var f = lsGet(LS.form, null); if(!f) return;
+  $("po").value = f.po || "";
+  $("center").value = f.center || "";
+  $("inbound").value = f.inbound || "";
+  if(f.res) $("res").value = f.res;
+  $("showBar").checked = !!f.bar;
+  var e = f.exp || {};
+  Object.keys(e).forEach(function(k){ state[k] = { checked:false, exp:e[k] }; });
+}
+
+/* ─────────── 이벤트 ─────────── */
+["po","center","inbound"].forEach(function(id){ $(id).addEventListener("input", paint); });
+$("res").addEventListener("change", paint);
+$("showBar").addEventListener("change", paint);
+$("prevBtn").onclick = function(){ cursor--; paint(); };
+$("nextBtn").onclick = function(){ cursor++; paint(); };
+$("dlOne").onclick = downloadOne;
+$("dlAll").onclick = downloadAll;
+
+$("bulkApply").onclick = function(){
+  var v = $("bulkExp").value;
+  if(!v){ toast("적용할 소비기한을 먼저 고르세요"); return; }
+  var n = 0;
+  checkedList().forEach(function(p){ state[p.name].exp = v; n++; });
+  if(!n){ toast("먼저 상품을 체크하세요"); return; }
+  renderRows(); paint(); toast(n + "개 상품에 적용했습니다");
+};
+$("selNone").onclick = function(){
+  products.forEach(function(p){ if(state[p.name]) state[p.name].checked = false; });
+  cursor = 0; renderRows(); paint();
+};
+$("addProd").onclick = function(){
+  var n = $("nName").value.trim(), b = $("nBar").value.trim(), q = parseInt($("nQty").value,10);
+  if(!n || !/^\d{13}$/.test(b) || !q){ toast("상품명·13자리 바코드·입수량을 모두 넣으세요"); return; }
+  if(products.some(function(p){ return p.name === n; })){ toast("이미 있는 상품명입니다"); return; }
+  products.push({ name:n, barcode:b, qty:q });
+  lsSet(LS.prod, products);
+  $("nName").value = ""; $("nBar").value = ""; $("nQty").value = "";
+  renderRows(); toast("상품을 추가했습니다");
+};
+$("resetProd").onclick = function(){
+  if(!confirm("추가·수정한 상품을 지우고 기본 16개 목록으로 되돌릴까요?")) return;
+  products = DEFAULT_PRODUCTS.slice();
+  try{ localStorage.removeItem(LS.prod); }catch(e){}
+  renderRows(); paint(); toast("기본 목록으로 되돌렸습니다");
+};
+
+/* ─────────── 시작 ─────────── */
+loadForm();
+renderRows();
+paint();
+
+if(document.fonts && document.fonts.load){
+  Promise.all([
+    document.fonts.load('700 40px "Noto Sans KR"'),
+    document.fonts.load('400 40px "Noto Sans KR"')
+  ]).then(function(){ fontsReady = true; paint(); }).catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
