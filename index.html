@@ -70,6 +70,8 @@ header.top .sub{font-size:13px;color:var(--ink-3)}
 
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:620px){.grid3{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
 label.f{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
 input[type=text],input[type=date],select{
   width:100%;padding:10px 11px;font:inherit;font-size:15px;color:var(--ink);
@@ -131,7 +133,7 @@ td.act{white-space:nowrap;text-align:right}
 
 details.mng{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 details.mng summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2)}
-details.mng .grid3{margin-top:12px}
+details.mng .grid2{margin-top:12px}
 </style>
 </head>
 <body>
@@ -195,14 +197,18 @@ details.mng .grid3{margin-top:12px}
 
       <details class="mng">
         <summary>상품 추가 · 수정 (신상품이 생겼을 때)</summary>
-        <div class="grid3">
-          <div>
+        <div class="grid2">
+          <div style="grid-column:1/-1">
             <label class="f" for="nName">상품명 (라벨에 찍히는 그대로)</label>
             <input type="text" id="nName" placeholder="[로켓프레시] 토박이마을 ○○○ 1.2kg" autocomplete="off">
           </div>
           <div>
             <label class="f" for="nBar">박스 바코드 13자리</label>
             <input type="text" id="nBar" placeholder="8809512561xxx" inputmode="numeric" autocomplete="off">
+          </div>
+          <div>
+            <label class="f" for="nUnit">낱개 바코드 13자리</label>
+            <input type="text" id="nUnit" placeholder="8809512560xxx" inputmode="numeric" autocomplete="off">
           </div>
           <div>
             <label class="f" for="nQty">박스내 입수량</label>
@@ -213,7 +219,7 @@ details.mng .grid3{margin-top:12px}
           <button class="btn sm" id="addProd">상품 추가</button>
           <button class="btn sm" id="resetProd">기본 목록으로 되돌리기</button>
         </div>
-        <p class="note">추가한 상품은 이 브라우저에만 저장됩니다. 다른 직원 PC에도 필요하면 각자 한 번씩 추가해 주세요.</p>
+        <p class="note">이미 있는 상품명을 넣으면 입력한 칸(바코드·입수량)만 수정되고, 새 상품명이면 추가됩니다. 이 브라우저에만 저장되니 다른 직원 PC에도 필요하면 각자 한 번씩 해 주세요.</p>
       </details>
     </section>
 
@@ -243,7 +249,7 @@ details.mng .grid3{margin-top:12px}
             <option value="812">812 × 812 px — 203dpi</option>
           </select>
         </div>
-        <label class="chk"><input type="checkbox" id="showBar"> 바코드 막대도 함께 인쇄</label>
+        <label class="chk"><input type="checkbox" id="showBar"> 박스 바코드 막대도 함께 인쇄</label>
         <button class="btn primary" id="dlOne">이 라벨 1장 받기</button>
         <button class="btn" id="dlAll">체크한 라벨 전부 받기</button>
       </div>
@@ -263,24 +269,26 @@ details.mng .grid3{margin-top:12px}
 "use strict";
 
 /* ─────────── 기본 상품 데이터 (엑셀 '상품목록' 시트 기준) ─────────── */
+/* [상품명, 박스 바코드, 박스 입수량, 낱개 바코드]  ← 낱개 바코드는 쿠팡 상품목록 화면 기준 */
 var DEFAULT_PRODUCTS = [
-  ["[로켓프레시] 토박이마을 고기감자만두 1.5kg","8809512561137",6],
-  ["[로켓프레시] 토박이마을 김치감자만두 1.5kg","8809512561144",6],
-  ["[로켓프레시] 토박이마을 두부김치만두 1.2kg","8809512561151",6],
-  ["[로켓프레시] 토박이마을 옹심이 수제비 500g 1팩","8809512561168",20],
-  ["[로켓프레시] 토박이마을 감자수제비만두1.2kg","8809512561175",6],
-  ["[로켓프레시] 토박이마을 고기왕만두1.26kg","8809512561182",6],
-  ["[로켓프레시] 토박이마을 부추감자전 800g","8809512561199",12],
-  ["[로켓프레시] 토박이마을 메밀고기손만두1.4kg","8809512561205",6],
-  ["[로켓프레시] 토박이마을 산나물만두 1.2kg","8809512561212",6],
-  ["[로켓프레시] 토박이마을 강된장 곤드레주먹밥500g","8809512561229",10],
-  ["[로켓프레시] 토박이마을 전통감자전 800g","8809512561236",12],
-  ["[로켓프레시] 토박이마을 김치쪼랭이만두1.2kg","8809512561243",8],
-  ["[로켓프레시] 토박이마을 감자옹심이1kg","8809512561250",10],
-  ["[로켓프레시] 토박이마을 메밀왕만두1.26kg","8809512561267",6],
-  ["[로켓프레시] 토박이마을 김치메밀전병1.2kg","8809512561274",8],
-  ["[로켓프레시] 토박이마을 김치왕만두1.26kg","8809512561281",6]
-].map(function(r){ return {name:r[0], barcode:r[1], qty:r[2]}; });
+  ["[로켓프레시] 토박이마을 고기감자만두 1.5kg","8809512561137",6,"8809512560277"],
+  ["[로켓프레시] 토박이마을 김치감자만두 1.5kg","8809512561144",6,"8809512560260"],
+  ["[로켓프레시] 토박이마을 두부김치만두 1.2kg","8809512561151",6,"8809512561069"],
+  ["[로켓프레시] 토박이마을 옹심이 수제비 500g 1팩","8809512561168",20,"8809512561038"],
+  ["[로켓프레시] 토박이마을 감자수제비만두1.2kg","8809512561175",6,"8809512560239"],
+  ["[로켓프레시] 토박이마을 고기왕만두1.26kg","8809512561182",6,"8809512560987"],
+  ["[로켓프레시] 토박이마을 부추감자전 800g","8809512561199",12,"8809512560741"],
+  ["[로켓프레시] 토박이마을 메밀고기손만두1.4kg","8809512561205",6,"8809512560307"],
+  ["[로켓프레시] 토박이마을 산나물만두 1.2kg","8809512561212",6,"8809512561045"],
+  ["[로켓프레시] 토박이마을 강된장 곤드레주먹밥500g","8809512561229",10,"8809512560949"],
+  ["[로켓프레시] 토박이마을 전통감자전 800g","8809512561236",12,"8809512560369"],
+  ["[로켓프레시] 토박이마을 김치쪼랭이만두1.2kg","8809512561243",8,"8809512561052"],
+  ["[로켓프레시] 토박이마을 감자옹심이1kg","8809512561250",10,"8809512560390"],
+  ["[로켓프레시] 토박이마을 메밀왕만두1.26kg","8809512561267",6,"8809512560185"],
+  ["[로켓프레시] 토박이마을 김치메밀전병1.2kg","8809512561274",8,"8809512561021"],
+  ["[로켓프레시] 토박이마을 김치왕만두1.26kg","8809512561281",6,"8809512560208"],
+  ["[로켓프레시] 토박이마을 수수부꾸미 1kg","",0,"8809512560666"]   /* 신규: 박스 바코드·입수량 확인 필요 */
+].map(function(r){ return {name:r[0], barcode:r[1], qty:r[2], unit:r[3]}; });
 
 var VENDOR = "주식회사 토박이마을";
 var STORAGE = "-18℃이하 냉동보관";
@@ -291,7 +299,21 @@ var LS = { prod:"tbk_label_products", form:"tbk_label_form_v2" };
 function lsGet(k, fb){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
-var products = lsGet(LS.prod, null) || DEFAULT_PRODUCTS.slice();
+/* 예전에 저장된 목록(낱개 바코드 없음)은 기본 목록 값으로 채우고, 새로 생긴 기본 상품은 뒤에 붙인다 */
+function mergeProducts(saved){
+  if(!saved || !saved.length) return DEFAULT_PRODUCTS.slice();
+  var def = {}, seen = {};
+  DEFAULT_PRODUCTS.forEach(function(d){ def[d.name] = d; });
+  var out = saved.map(function(s){
+    seen[s.name] = true;
+    var d = def[s.name];
+    if(!d) return s;
+    return { name:s.name, barcode:s.barcode || d.barcode, qty:s.qty || d.qty, unit:s.unit || d.unit };
+  });
+  DEFAULT_PRODUCTS.forEach(function(d){ if(!seen[d.name]) out.push(d); });
+  return out;
+}
+var products = mergeProducts(lsGet(LS.prod, null));
 var state = {};          // name -> {checked:bool, exp:"YYYY-MM-DD"}
 var cursor = 0;          // 미리보기 인덱스 (체크된 목록 기준)
 var fontsReady = false;
@@ -390,7 +412,8 @@ function buildData(p){
     inbound: fmtDot($("inbound").value),
     vendor:  VENDOR,
     storage: STORAGE,
-    barcode: p.barcode
+    unit:    p.unit || "",
+    barcode: p.barcode || ""
   };
 }
 
@@ -411,9 +434,10 @@ function renderLabel(canvas, p, size, withBar){
     { label:["입고일"],              v:d.inbound, u:1   },
     { label:["협력사"],              v:d.vendor,  u:1   },
     { label:["보관방법"],            v:d.storage, u:1   },
-    { label:["바코드번호"],          v:d.barcode, u:1   }
+    { label:["낱개 바코드","번호"],  v:d.unit,    u:1.1 },
+    { label:["박스 바코드","번호"],  v:d.barcode, u:1.1 }
   ];
-  if(withBar && ean13Bits(p.barcode)) rows.push({ label:null, bar:p.barcode, u:2.2 });
+  if(withBar && ean13Bits(p.barcode)) rows.push({ label:null, bar:p.barcode, u:2.0 });
 
   var m  = Math.round(S * 0.032);
   var TW = S - m*2, TH = S - m*2;
@@ -445,8 +469,9 @@ function renderLabel(canvas, p, size, withBar){
 
     // 항목명
     ctx.fillStyle = "#000";
-    var lPx = Math.min(Math.round(S*0.040), Math.round(h*0.42));
     var lLines = r.label;
+    var lPx = Math.min(Math.round(S*0.040),
+      lLines.length > 1 ? Math.floor(h*0.86/(lLines.length*1.24)) : Math.round(h*0.42));
     while(lPx > 10){
       ctx.font = "700 " + lPx + "px " + FONT;
       var widest = 0;
@@ -502,10 +527,10 @@ function renderRows(){
     td2.className = "nm";
     td2.innerHTML = '<span></span><small></small>';
     td2.firstChild.textContent = shortName(p.name);
-    td2.lastChild.textContent = p.barcode;
+    td2.lastChild.textContent = "박스 " + (p.barcode || "미입력") + " · 낱개 " + (p.unit || "미입력");
 
     var td3 = document.createElement("td");
-    td3.textContent = p.qty + "팩";
+    td3.textContent = p.qty ? p.qty + "팩" : "미입력";
 
     var td4 = document.createElement("td");
     var dt = document.createElement("input");
@@ -543,6 +568,9 @@ function validate(p){
   if(!$("center").value.trim()) miss.push("입고처명");
   if(!$("inbound").value)       miss.push("입고일");
   if(p && !(state[p.name] && state[p.name].exp)) miss.push("소비기한");
+  if(p && !p.qty)     miss.push("수량");
+  if(p && !p.unit)    miss.push("낱개 바코드");
+  if(p && !p.barcode) miss.push("박스 바코드");
   return miss;
 }
 function paint(){
@@ -569,7 +597,12 @@ function paint(){
   renderLabel($("preview"), p, parseInt($("res").value,10), $("showBar").checked);
 
   var miss = validate(p);
-  if(miss.length){ w.hidden = false; w.textContent = "빈 칸: " + miss.join(", ") + " — 채우지 않으면 라벨에도 비어서 인쇄됩니다."; }
+  if(miss.length){
+    w.hidden = false;
+    var needProd = !p.qty || !p.unit || !p.barcode;
+    w.textContent = "빈 칸: " + miss.join(", ") + " — 채우지 않으면 라벨에도 비어서 인쇄됩니다." +
+      (needProd ? " (수량·바코드는 아래 ‘상품 추가·수정’에서 같은 상품명으로 입력)" : "");
+  }
   else w.hidden = true;
   $("dlOne").disabled = false; $("dlAll").disabled = false;
   saveForm();
@@ -682,16 +715,30 @@ $("selNone").onclick = function(){
   cursor = 0; renderRows(); paint();
 };
 $("addProd").onclick = function(){
-  var n = $("nName").value.trim(), b = $("nBar").value.trim(), q = parseInt($("nQty").value,10);
-  if(!n || !/^\d{13}$/.test(b) || !q){ toast("상품명·13자리 바코드·입수량을 모두 넣으세요"); return; }
-  if(products.some(function(p){ return p.name === n; })){ toast("이미 있는 상품명입니다"); return; }
-  products.push({ name:n, barcode:b, qty:q });
-  lsSet(LS.prod, products);
-  $("nName").value = ""; $("nBar").value = ""; $("nQty").value = "";
-  renderRows(); toast("상품을 추가했습니다");
+  var n = $("nName").value.trim(), b = $("nBar").value.trim(), u = $("nUnit").value.trim(),
+      q = parseInt($("nQty").value,10) || 0;
+  if(!n){ toast("상품명을 넣으세요"); return; }
+  if(b && !/^\d{13}$/.test(b)){ toast("박스 바코드는 13자리 숫자입니다"); return; }
+  if(u && !/^\d{13}$/.test(u)){ toast("낱개 바코드는 13자리 숫자입니다"); return; }
+  var ex = products.filter(function(p){ return p.name === n; })[0];
+  if(ex){                                   // 이미 있는 상품명 → 입력한 칸만 수정
+    if(!b && !u && !q){ toast("고칠 값(박스 바코드·낱개 바코드·입수량)을 넣으세요"); return; }
+    if(b) ex.barcode = b;
+    if(u) ex.unit = u;
+    if(q) ex.qty = q;
+    lsSet(LS.prod, products);
+    toast("상품 정보를 수정했습니다");
+  }else{
+    if(!b || !u || !q){ toast("신상품은 박스 바코드·낱개 바코드·입수량을 모두 넣으세요"); return; }
+    products.push({ name:n, barcode:b, qty:q, unit:u });
+    lsSet(LS.prod, products);
+    toast("상품을 추가했습니다");
+  }
+  $("nName").value = ""; $("nBar").value = ""; $("nUnit").value = ""; $("nQty").value = "";
+  renderRows(); paint();
 };
 $("resetProd").onclick = function(){
-  if(!confirm("추가·수정한 상품을 지우고 기본 16개 목록으로 되돌릴까요?")) return;
+  if(!confirm("추가·수정한 상품을 지우고 기본 " + DEFAULT_PRODUCTS.length + "개 목록으로 되돌릴까요?")) return;
   products = DEFAULT_PRODUCTS.slice();
   try{ localStorage.removeItem(LS.prod); }catch(e){}
   renderRows(); paint(); toast("기본 목록으로 되돌렸습니다");
